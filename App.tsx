@@ -15,7 +15,7 @@ const App: React.FC = () => {
   const [isEnsayoFormOpen, setIsEnsayoFormOpen] = useState(false);
   const [ensayoToEdit, setEnsayoToEdit] = useState<Ensayo | null>(null);
   
-  const { user, logout } = useAuth();
+  const { user, logout, loading } = useAuth();
   const { getEnsayoById } = useEnsayos();
 
   const handleSelectEnsayo = (ensayo: Ensayo) => {
@@ -70,6 +70,10 @@ const App: React.FC = () => {
       </div>
     </header>
   );
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   if (!user) {
     return <Login />;
