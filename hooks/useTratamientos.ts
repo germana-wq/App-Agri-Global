@@ -15,14 +15,16 @@ export const useTratamientos = (ensayoId: string) => {
         }
     }, [user, ensayoId]);
 
-    const addTratamiento = useCallback(async (tratamientoData: Omit<Tratamiento, 'id' | 'ensayo_id'>) => {
+    const addTratamiento = useCallback(async (tratamientoData: Pick<Tratamiento, 'name' | 'dose' | 'application_moment'>) => {
         const response = await api.post(`/tratamientos/ensayo/${ensayoId}`, tratamientoData);
         setTratamientos(prev => [...prev, response.data]);
+        return response.data;
     }, [ensayoId]);
 
-    const updateTratamiento = useCallback(async (tratamientoId: string, updatedData: Partial<Omit<Tratamiento, 'id' | 'ensayo_id'>>) => {
+    const updateTratamiento = useCallback(async (tratamientoId: string, updatedData: Partial<Pick<Tratamiento, 'name' | 'dose' | 'application_moment'>>) => {
         const response = await api.put(`/tratamientos/${tratamientoId}`, updatedData);
-        setTratamientos(prev => prev.map(t => t.id === tratamientoId ? response.data : t));
+        setTratamientos(prev => prev.map(t => (t.id === tratamientoId ? response.data : t)));
+        return response.data;
     }, []);
 
     const deleteTratamiento = useCallback(async (tratamientoId: string) => {

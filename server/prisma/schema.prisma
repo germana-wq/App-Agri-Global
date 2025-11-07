@@ -1,0 +1,42 @@
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  ensayos   Ensayo[]
+}
+
+model Ensayo {
+  id        Int      @id @default(autoincrement())
+  campaign  String
+  region    String
+  country   String
+  crop      String
+  name      String
+  author    User     @relation(fields: [authorId], references: [id])
+  authorId  Int
+  tratamientos Tratamiento[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Tratamiento {
+  id                 Int      @id @default(autoincrement())
+  name               String
+  dose               String
+  application_moment DateTime
+  ensayo             Ensayo   @relation(fields: [ensayoId], references: [id], onDelete: Cascade)
+  ensayoId           Int
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}

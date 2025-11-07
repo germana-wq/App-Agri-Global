@@ -24,7 +24,8 @@ const EnsayoList: React.FC<EnsayoListProps> = ({ ensayos, onSelectEnsayo }) => {
                   <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
                   <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Campaña</th>
                   <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Cultivo</th>
-                  <th scope="col" className="px-6 py-3 text-left text-xs font--medium text-gray-500 uppercase tracking-wider">Región</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">País</th>
+                  <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Región</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
@@ -35,6 +36,7 @@ const EnsayoList: React.FC<EnsayoListProps> = ({ ensayos, onSelectEnsayo }) => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">{ensayo.campaign}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">{ensayo.crop}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">{ensayo.country}</td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{ensayo.region}</td>
                   </tr>
                 ))}

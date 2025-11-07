@@ -23,12 +23,12 @@ export const useEnsayos = () => {
         return ensayos.find(e => e.id === id);
     }, [ensayos]);
     
-    const addEnsayo = useCallback(async (ensayoData: Omit<Ensayo, 'id' | 'user_id'>) => {
+    const addEnsayo = useCallback(async (ensayoData: Pick<Ensayo, 'campaign' | 'region' | 'country' | 'crop' | 'name'>) => {
         const response = await api.post('/ensayos', ensayoData);
         setEnsayos(prev => [...prev, response.data]);
     }, []);
 
-    const updateEnsayo = useCallback(async (ensayoId: string, updatedData: Partial<Omit<Ensayo, 'id' | 'user_id'>>) => {
+    const updateEnsayo = useCallback(async (ensayoId: string, updatedData: Partial<Pick<Ensayo, 'campaign' | 'region' | 'country' | 'crop' | 'name'>>) => {
         const response = await api.put(`/ensayos/${ensayoId}`, updatedData);
         setEnsayos(prev => prev.map(e => e.id === ensayoId ? response.data : e));
     }, []);

@@ -4,15 +4,15 @@ import { useEnsayos } from '../hooks/useEnsayos';
 import { Ensayo } from '../types';
 import EnsayoList from './EnsayoList';
 import { PlusIcon, SearchIcon, ExportIcon } from './Icons';
+import { useNavigate } from 'react-router-dom';
 
-interface DashboardProps {
-  onSelectEnsayo: (ensayo: Ensayo) => void;
-  onNewEnsayo: () => void;
-}
+import EnsayoForm from './EnsayoForm';
 
-const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) => {
+const Dashboard: React.FC = () => {
   const { ensayos } = useEnsayos();
   const [searchTerm, setSearchTerm] = useState('');
+  const navigate = useNavigate();
+  const [isEnsayoFormOpen, setIsEnsayoFormOpen] = useState(false);
   const [campaignFilter, setCampaignFilter] = useState('all');
   const [regionFilter, setRegionFilter] = useState('all');
   const [cropFilter, setCropFilter] = useState('all');
@@ -90,6 +90,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
     URL.revokeObjectURL(url);
   }, [filteredEnsayos]);
 
+  const handleSelectEnsayo = (ensayo: Ensayo) => {
+    navigate(`/ensayo/${ensayo.id}`);
+  };
 
   const StatCard: React.FC<{ title: string; value: string | number; color: string }> = ({ title, value, color }) => (
     <div className={`bg-white p-4 rounded-lg shadow`}>
@@ -115,7 +118,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
                 Exportar a CSV
             </button>
           <button
-            onClick={onNewEnsayo}
+            onClick={() => setIsEnsayoFormOpen(true)}
             className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#53a65e] hover:bg-[#43884d] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#53a65e]"
           >
             <PlusIcon className="w-5 h-5 mr-2" />
@@ -184,9 +187,10 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
               className="focus:ring-[#53a65e] focus:border-[#53a65e] block w-full pl-10 sm:text-sm border-gray-300 rounded-md"
             />
           </div>
-          <EnsayoList ensayos={filteredEnsayos} onSelectEnsayo={onSelectEnsayo} />
+          <EnsayoList ensayos={filteredEnsayos} onSelectEnsayo={handleSelectEnsayo} />
         </div>
       </div>
+      {isEnsayoFormOpen && <EnsayoForm onClose={() => setIsEnsayoFormOpen(false)} />}
     </div>
   );
 };

@@ -1,32 +1,49 @@
 
 import React, { useState, useEffect } from 'react';
-import { Ensayo } from '../types';
+import { Ensayo, Tratamiento } from '../types';
 import { useTratamientos } from '../hooks/useTratamientos';
 import TratamientoList from './TratamientoList';
 import TratamientoForm from './TratamientoForm';
 import { BackIcon, EditIcon, PlusIcon, TrashIcon } from './Icons';
 import Modal from './Modal';
 import { useEnsayos } from '../hooks/useEnsayos';
+import { useParams, useNavigate } from 'react-router-dom';
 
-interface EnsayoDetailProps {
-  ensayo: Ensayo;
-  onBack: () => void;
-  onEditEnsayo: (ensayoId: string) => void;
-}
+const EnsayoDetail: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { getEnsayoById, deleteEnsayo } = useEnsayos();
 
-const EnsayoDetail: React.FC<EnsayoDetailProps> = ({ ensayo, onBack, onEditEnsayo }) => {
-  const { tratamientos, fetchTratamientos } = useTratamientos(ensayo.id);
-  const { deleteEnsayo } = useEnsayos();
+  const [ensayo, setEnsayo] = useState<Ensayo | null>(null);
+  const { tratamientos, fetchTratamientos } = useTratamientos(id!);
+
   const [isTratamientoFormOpen, setIsTratamientoFormOpen] = useState(false);
+  const [tratamientoToEdit, setTratamientoToEdit] = useState<Tratamiento | null>(null);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   useEffect(() => {
-    fetchTratamientos();
-  }, [fetchTratamientos]);
+    const foundEnsayo = getEnsayoById(id!);
+    if (foundEnsayo) {
+      setEnsayo(foundEnsayo);
+      fetchTratamientos();
+    }
+  }, [id, getEnsayoById, fetchTratamientos]);
+
+  const handleEditTratamiento = (tratamiento: Tratamiento) => {
+    setTratamientoToEdit(tratamiento);
+    setIsTratamientoFormOpen(true);
+  };
+
+  const handleCloseTratamientoForm = () => {
+    setIsTratamientoFormOpen(false);
+    setTratamientoToEdit(null);
+  };
 
   const handleDelete = async () => {
-    await deleteEnsayo(ensayo.id);
-    onBack();
+    if (ensayo) {
+      await deleteEnsayo(ensayo.id);
+      navigate('/');
+    }
   };
 
   const DetailItem: React.FC<{ label: string, value?: React.ReactNode }> = ({ label, value }) => (
@@ -36,10 +53,14 @@ const EnsayoDetail: React.FC<EnsayoDetailProps> = ({ ensayo, onBack, onEditEnsay
     </div>
   );
 
+  if (!ensayo) {
+    return <div>Loading ensayo...</div>;
+  }
+
   return (
     <div className="space-y-6">
       <div>
-        <button onClick={onBack} className="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900 mb-4">
+        <button onClick={() => navigate('/')} className="flex items-center text-sm font-medium text-gray-600 hover:text-gray-900 mb-4">
           <BackIcon className="w-5 h-5 mr-2" />
           Volver al Panel
         </button>
@@ -55,11 +76,11 @@ const EnsayoDetail: React.FC<EnsayoDetailProps> = ({ ensayo, onBack, onEditEnsay
           </div>
           <div className="flex space-x-2">
             <button
-              onClick={() => onEditEnsayo(ensayo.id)}
+              onClick={() => {}} // This should open an edit modal
               className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#53a65e]"
             >
               <EditIcon className="w-5 h-5 mr-2"/>
-              Editar
+              Editar Ensayo
             </button>
             <button
               onClick={() => setIsDeleteModalOpen(true)}
@@ -92,10 +113,10 @@ const EnsayoDetail: React.FC<EnsayoDetailProps> = ({ ensayo, onBack, onEditEnsay
             </button>
         </div>
         <div className="border-t border-gray-200">
-          <TratamientoList tratamientos={tratamientos} />
+          <TratamientoList tratamientos={tratamientos} onEdit={handleEditTratamiento} />
         </div>
       </div>
-      {isTratamientoFormOpen && <TratamientoForm ensayoId={ensayo.id} onClose={() => setIsTratamientoFormOpen(false)} />}
+      {isTratamientoFormOpen && <TratamientoForm ensayoId={ensayo.id} tratamientoToEdit={tratamientoToEdit} onClose={handleCloseTratamientoForm} />}
       {isDeleteModalOpen && (
         <Modal
           title="Eliminar Ensayo"
