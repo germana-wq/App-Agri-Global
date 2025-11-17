@@ -1,50 +1,54 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
-import { useEnsayos } from '../context/EnsayosContext';
+import { useEnsayos } from '../hooks/useEnsayos';
 import { Ensayo } from '../types';
 import EnsayoList from './EnsayoList';
-import { SyncIcon, PlusIcon, SearchIcon, ExportIcon } from './Icons';
-import { ESTADOS, PROVINCIAS } from '../constants';
+import { PlusIcon, SearchIcon, ExportIcon } from './Icons';
+import { useNavigate } from 'react-router-dom';
 
-interface DashboardProps {
-  onSelectEnsayo: (ensayo: Ensayo) => void;
-  onNewEnsayo: () => void;
-}
+import EnsayoForm from './EnsayoForm';
 
-const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) => {
-  const { ensayos, simulateSync } = useEnsayos();
+const Dashboard: React.FC = () => {
+  const { ensayos } = useEnsayos();
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
-  const [provinceFilter, setProvinceFilter] = useState('all');
-  const [yearFilter, setYearFilter] = useState('all');
+  const navigate = useNavigate();
+  const [isEnsayoFormOpen, setIsEnsayoFormOpen] = useState(false);
+  const [campaignFilter, setCampaignFilter] = useState('all');
+  const [regionFilter, setRegionFilter] = useState('all');
+  const [cropFilter, setCropFilter] = useState('all');
 
-  const unsyncedCount = useMemo(() => ensayos.filter(e => !e.synced).length, [ensayos]);
-  
-  const uniqueYears = useMemo(() => {
-    const years = new Set(ensayos.map(e => e.Año));
-    return Array.from(years).sort((a, b) => b - a);
+  const uniqueCampaigns = useMemo(() => {
+    const campaigns = new Set(ensayos.map(e => e.campaign));
+    return Array.from(campaigns).sort((a, b) => b.localeCompare(a));
+  }, [ensayos]);
+
+  const uniqueRegions = useMemo(() => {
+    const regions = new Set(ensayos.map(e => e.region));
+    return Array.from(regions).sort();
+  }, [ensayos]);
+
+  const uniqueCrops = useMemo(() => {
+    const crops = new Set(ensayos.map(e => e.crop));
+    return Array.from(crops).sort();
   }, [ensayos]);
 
   const filteredEnsayos = useMemo(() => {
     return ensayos
-      .filter(ensayo => statusFilter === 'all' || ensayo.Estado === statusFilter)
-      .filter(ensayo => provinceFilter === 'all' || ensayo.Provincia === provinceFilter)
-      .filter(ensayo => yearFilter === 'all' || ensayo.Año === parseInt(yearFilter, 10))
+      .filter(ensayo => campaignFilter === 'all' || ensayo.campaign === campaignFilter)
+      .filter(ensayo => regionFilter === 'all' || ensayo.region === regionFilter)
+      .filter(ensayo => cropFilter === 'all' || ensayo.crop === cropFilter)
       .filter(ensayo => {
         if (!searchTerm) return true;
         const lowercasedFilter = searchTerm.toLowerCase();
         return (
-          ensayo.ID_Ensayo.toLowerCase().includes(lowercasedFilter) ||
-          ensayo.Localidad.toLowerCase().includes(lowercasedFilter) ||
-          ensayo.Cultivo.toLowerCase().includes(lowercasedFilter) ||
-          ensayo.Responsable.toLowerCase().includes(lowercasedFilter)
+          ensayo.name.toLowerCase().includes(lowercasedFilter) ||
+          ensayo.campaign.toLowerCase().includes(lowercasedFilter) ||
+          ensayo.region.toLowerCase().includes(lowercasedFilter) ||
+          ensayo.country.toLowerCase().includes(lowercasedFilter) ||
+          ensayo.crop.toLowerCase().includes(lowercasedFilter)
         );
       });
-  }, [ensayos, searchTerm, statusFilter, provinceFilter, yearFilter]);
-
-  const ensayosEnCurso = useMemo(() => {
-      return ensayos.filter(e => e.Estado === 'En Curso').slice(0, 5);
-  }, [ensayos]);
+  }, [ensayos, searchTerm, campaignFilter, regionFilter, cropFilter]);
 
   const handleExportCSV = useCallback(() => {
     if (filteredEnsayos.length === 0) {
@@ -52,11 +56,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
       return;
     }
 
-    const headers = [
-      "ID_Ensayo", "Año", "Localidad", "Cultivo", "Proyecto", "Responsable", 
-      "Tipo", "Provincia", "Estado", "Fecha_Siembra", "Fecha_Cosecha", 
-      "Contacto", "Cod_localidad", "Cod_cultivo", "Cod_numero", "synced"
-    ];
+    const headers = ["id", "campaign", "region", "country", "crop", "name"];
     
     const escapeCSV = (value: any): string => {
         if (value === null || value === undefined) {
@@ -90,6 +90,9 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
     URL.revokeObjectURL(url);
   }, [filteredEnsayos]);
 
+  const handleSelectEnsayo = (ensayo: Ensayo) => {
+    navigate(`/ensayo/${ensayo.id}`);
+  };
 
   const StatCard: React.FC<{ title: string; value: string | number; color: string }> = ({ title, value, color }) => (
     <div className={`bg-white p-4 rounded-lg shadow`}>
@@ -108,14 +111,6 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
         </div>
         <div className="mt-4 flex md:mt-0 md:ml-4 space-x-2">
             <button
-                onClick={simulateSync}
-                className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#53a65e]"
-            >
-                <SyncIcon className="w-5 h-5 mr-2"/>
-                Sincronizar
-                {unsyncedCount > 0 && <span className="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">{unsyncedCount}</span>}
-            </button>
-            <button
                 onClick={handleExportCSV}
                 className="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#53a65e]"
             >
@@ -123,7 +118,7 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
                 Exportar a CSV
             </button>
           <button
-            onClick={onNewEnsayo}
+            onClick={() => setIsEnsayoFormOpen(true)}
             className="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-[#53a65e] hover:bg-[#43884d] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#53a65e]"
           >
             <PlusIcon className="w-5 h-5 mr-2" />
@@ -134,60 +129,49 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <StatCard title="Total Ensayos" value={ensayos.length} color="text-[#153f38]" />
-        <StatCard title="En Curso" value={ensayos.filter(e => e.Estado === 'En Curso').length} color="text-yellow-600" />
-        <StatCard title="Completados" value={ensayos.filter(e => e.Estado === 'Completado').length} color="text-blue-600" />
       </div>
-
-      {ensayosEnCurso.length > 0 && (
-          <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-medium leading-6 text-gray-900">Ensayos en Curso (Acceso Rápido)</h3>
-              <div className="mt-4">
-                  <EnsayoList ensayos={ensayosEnCurso} onSelectEnsayo={onSelectEnsayo} />
-              </div>
-          </div>
-      )}
 
       <div className="bg-white p-6 rounded-lg shadow">
         <h3 className="text-lg font-medium leading-6 text-gray-900">Todos los Ensayos</h3>
         <div className="mt-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
             <div>
-              <label htmlFor="status-filter" className="block text-sm font-medium text-gray-700">Estado</label>
+              <label htmlFor="campaign-filter" className="block text-sm font-medium text-gray-700">Campaña</label>
               <select
-                id="status-filter"
-                name="status-filter"
+                id="campaign-filter"
+                name="campaign-filter"
                 className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#53a65e] focus:border-[#53a65e] sm:text-sm rounded-md"
-                value={statusFilter}
-                onChange={e => setStatusFilter(e.target.value)}
-              >
-                <option value="all">Todos</option>
-                {ESTADOS.map(status => <option key={status} value={status}>{status}</option>)}
-              </select>
-            </div>
-            <div>
-              <label htmlFor="province-filter" className="block text-sm font-medium text-gray-700">Provincia</label>
-              <select
-                id="province-filter"
-                name="province-filter"
-                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#53a65e] focus:border-[#53a65e] sm:text-sm rounded-md"
-                value={provinceFilter}
-                onChange={e => setProvinceFilter(e.target.value)}
+                value={campaignFilter}
+                onChange={e => setCampaignFilter(e.target.value)}
               >
                 <option value="all">Todas</option>
-                {PROVINCIAS.map(province => <option key={province} value={province}>{province}</option>)}
+                {uniqueCampaigns.map(campaign => <option key={campaign} value={campaign}>{campaign}</option>)}
               </select>
             </div>
             <div>
-              <label htmlFor="year-filter" className="block text-sm font-medium text-gray-700">Año</label>
+              <label htmlFor="region-filter" className="block text-sm font-medium text-gray-700">Región</label>
               <select
-                id="year-filter"
-                name="year-filter"
+                id="region-filter"
+                name="region-filter"
                 className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#53a65e] focus:border-[#53a65e] sm:text-sm rounded-md"
-                value={yearFilter}
-                onChange={e => setYearFilter(e.target.value)}
+                value={regionFilter}
+                onChange={e => setRegionFilter(e.target.value)}
+              >
+                <option value="all">Todas</option>
+                {uniqueRegions.map(region => <option key={region} value={region}>{region}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="crop-filter" className="block text-sm font-medium text-gray-700">Cultivo</label>
+              <select
+                id="crop-filter"
+                name="crop-filter"
+                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-[#53a65e] focus:border-[#53a65e] sm:text-sm rounded-md"
+                value={cropFilter}
+                onChange={e => setCropFilter(e.target.value)}
               >
                 <option value="all">Todos</option>
-                {uniqueYears.map(year => <option key={year} value={year}>{year}</option>)}
+                {uniqueCrops.map(crop => <option key={crop} value={crop}>{crop}</option>)}
               </select>
             </div>
           </div>
@@ -197,15 +181,16 @@ const Dashboard: React.FC<DashboardProps> = ({ onSelectEnsayo, onNewEnsayo }) =>
             </div>
             <input
               type="text"
-              placeholder="Buscar por ID, Localidad, Cultivo o Responsable..."
+              placeholder="Buscar por nombre, campaña, región, país o cultivo..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="focus:ring-[#53a65e] focus:border-[#53a65e] block w-full pl-10 sm:text-sm border-gray-300 rounded-md"
             />
           </div>
-          <EnsayoList ensayos={filteredEnsayos} onSelectEnsayo={onSelectEnsayo} />
+          <EnsayoList ensayos={filteredEnsayos} onSelectEnsayo={handleSelectEnsayo} />
         </div>
       </div>
+      {isEnsayoFormOpen && <EnsayoForm onClose={() => setIsEnsayoFormOpen(false)} />}
     </div>
   );
 };

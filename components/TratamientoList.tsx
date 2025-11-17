@@ -1,13 +1,14 @@
 
 import React from 'react';
-import { TratamientoResultado } from '../types';
-import { UnsyncedIcon } from './Icons';
+import { Tratamiento } from '../types';
+import { EditIcon } from './Icons';
 
 interface TratamientoListProps {
-  tratamientos: TratamientoResultado[];
+  tratamientos: Tratamiento[];
+  onEdit: (tratamiento: Tratamiento) => void;
 }
 
-const TratamientoList: React.FC<TratamientoListProps> = ({ tratamientos }) => {
+const TratamientoList: React.FC<TratamientoListProps> = ({ tratamientos, onEdit }) => {
   if (tratamientos.length === 0) {
     return <div className="text-center py-8 text-gray-500">No hay tratamientos registrados para este ensayo.</div>
   }
@@ -17,30 +18,29 @@ const TratamientoList: React.FC<TratamientoListProps> = ({ tratamientos }) => {
       <table className="min-w-full divide-y divide-gray-200">
         <thead className="bg-gray-50">
           <tr>
-            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tratamiento</th>
-            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Tipo</th>
-            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Producto 1</th>
-            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Variable 1</th>
-            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Valor 1</th>
+            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre</th>
+            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Dosis</th>
+            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Momento de Aplicación</th>
+            <th scope="col" className="relative px-6 py-3">
+              <span className="sr-only">Editar</span>
+            </th>
           </tr>
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
           {tratamientos.map((t) => (
-            <tr key={t.ID_Tratamiento} className="hover:bg-gray-50">
+            <tr key={t.id} className="hover:bg-gray-50">
               <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                <div className="flex items-center">
-                    {!t.synced && <UnsyncedIcon className="w-4 h-4 text-red-500 mr-2" title="Pendiente de Sincronización"/>}
-                    {t.Tratamiento}
-                </div>
+                {t.name}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">
-                <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${t.TipoTratamiento === 'Testigo' ? 'bg-gray-100 text-gray-800' : 'bg-green-100 text-green-800'}`}>
-                  {t.TipoTratamiento}
-                </span>
+                {t.dose}
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">{t.Producto1 || '-'} {t.Dosis1 ? `(${t.Dosis1})` : ''}</td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden lg:table-cell">{t.Variable1 || '-'}</td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden lg:table-cell">{t.Valor1 ?? '-'}</td>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">{t.application_moment}</td>
+              <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                <button onClick={() => onEdit(t)} className="text-[#53a65e] hover:text-[#153f38]">
+                  <EditIcon className="w-5 h-5" />
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>
